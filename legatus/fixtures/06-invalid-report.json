@@ -1,0 +1,9 @@
+{
+  "schema": "agent-report/v1",
+  "project": "posta",
+  "status": "warning",
+  "summary": "Invalid status value 'warning' should be rejected and isolated by Legatus.",
+  "result": {
+    "queued_messages": 2
+  }
+}

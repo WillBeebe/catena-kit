@@ -1,0 +1,16 @@
+{
+  "schema": "agent-report/v1",
+  "project": "nexum",
+  "status": "ok",
+  "summary": "Adjudicated 3 disputed handoffs with deterministic policy quorum and zero overrides.",
+  "result": {
+    "cases_reviewed": 3,
+    "upheld": 3,
+    "overturned": 0,
+    "quorum": "2/2",
+    "evidence": {
+      "deterministic": true,
+      "policy_revision": "v1-local"
+    }
+  }
+}

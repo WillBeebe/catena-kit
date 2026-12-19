@@ -1,0 +1,11 @@
+{
+  "schema": "agent-report/v1",
+  "project": "nexum",
+  "status": "attention",
+  "summary": "Subsequent Nexum run flagged 1 appeal awaiting secondary witness attestation.",
+  "result": {
+    "cases_reviewed": 1,
+    "pending_witness": true,
+    "appeal_id": "apl-004"
+  }
+}

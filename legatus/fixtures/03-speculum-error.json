@@ -1,0 +1,12 @@
+{
+  "schema": "agent-report/v1",
+  "project": "speculum",
+  "status": "error",
+  "summary": "Independent build reproduction failed due to SHA-256 digest mismatch on artifact pkg-alpha.",
+  "result": {
+    "artifact": "pkg-alpha",
+    "reproducible": false,
+    "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observed_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+  }
+}

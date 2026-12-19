@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="{{.CSP}}">
+  <title>{{.Title}}</title>
+  <style>
+    :root {
+      --bg-page: #f6f8fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0f3f6;
+      --bg-code: #f6f8fa;
+      --border: #d0d7de;
+      --border-strong: #afb8c1;
+      --text-primary: #1f2328;
+      --text-secondary: #59636e;
+      --accent: #0969da;
+      --accent-bg: #ddf4ff;
+      --accent-border: #80ccff;
+      --ok-text: #116329;
+      --ok-bg: #dafbe1;
+      --ok-border: #82e596;
+      --attn-text: #7d4e00;
+      --attn-bg: #fff8c5;
+      --attn-border: #e3c159;
+      --err-text: #a40e26;
+      --err-bg: #ffebe9;
+      --err-border: #ff9c98;
+      --dup-text: #3b4998;
+      --dup-bg: #edf2ff;
+      --dup-border: #b3c4ff;
+      --inv-text: #9a2c1f;
+      --inv-bg: #fff1ee;
+      --inv-border: #f3b3a8;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(31, 35, 40, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 0.75rem;
+      top: -4rem;
+      background: var(--text-primary);
+      color: #ffffff;
+      padding: 0.5rem 0.875rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      top: 0.75rem;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+    }
+
+    .header-title-wrap {
+      min-width: 0;
+      flex: 1 1 18rem;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin: 0 0 0.25rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .meta-item code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-ok, .fleet-ok, .badge-verified {
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .badge-attention, .fleet-attention, .badge-expired {
+      color: var(--attn-text);
+      background: var(--attn-bg);
+      border-color: var(--attn-border);
+    }
+
+    .badge-error, .fleet-error {
+      color: var(--err-text);
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .fleet-empty {
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border-color: var(--border);
+    }
+
+    .badge-dup {
+      color: var(--dup-text);
+      background: var(--dup-bg);
+      border-color: var(--dup-border);
+    }
+
+    .badge-invalid {
+      color: var(--inv-text);
+      background: var(--inv-bg);
+      border-color: var(--inv-border);
+    }
+
+    .badge-neutral {
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    /* Summary KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0.25rem 0 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin: 0.15rem 0 0;
+    }
+
+    .kpi-ok .kpi-value { color: var(--ok-text); }
+    .kpi-attention .kpi-value { color: var(--attn-text); }
+    .kpi-error .kpi-value { color: var(--err-text); }
+    .kpi-dup .kpi-value { color: var(--dup-text); }
+    .kpi-invalid .kpi-value { color: var(--inv-text); }
+
+    /* Callout Banners */
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 0.92rem;
+    }
+
+    .callout-dup {
+      background: var(--dup-bg);
+      border-color: var(--dup-border);
+      color: var(--dup-text);
+    }
+
+    .callout-warn {
+      background: var(--attn-bg);
+      border-color: var(--attn-border);
+      color: var(--attn-text);
+    }
+
+    .callout-invalid {
+      background: var(--inv-bg);
+      border-color: var(--inv-border);
+      color: var(--inv-text);
+    }
+
+    .callout strong {
+      font-weight: 700;
+    }
+
+    /* Local Filter Toolbar */
+    .toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .search-wrap {
+      flex: 1 1 15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 0.42rem 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    .toolbar-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.7rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .btn-quiet {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.8rem;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .noscript-note {
+      margin: 0.5rem 0 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* Section Headings */
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin: 1.5rem 0 0.75rem;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .section-heading .section-count {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Report Cards */
+    .report-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .report-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .report-card.status-ok { border-left-color: #2da44e; }
+    .report-card.status-attention { border-left-color: #bf8700; }
+    .report-card.status-error { border-left-color: #cf222e; }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .project-name {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      overflow-wrap: anywhere;
+    }
+
+    .card-index {
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    .card-summary {
+      margin: 0.6rem 0 0.75rem;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .card-provenance-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.75rem;
+      overflow-wrap: anywhere;
+    }
+
+    .card-provenance-strip code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      padding: 0.08rem 0.35rem;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+    }
+
+    /* Preview Chips */
+    .preview-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.3rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.2rem 0.5rem;
+      font-size: 0.78rem;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .chip-key {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .chip-val {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    /* Expandable Evidence */
+    details.evidence-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+    }
+
+    details.evidence-panel summary {
+      cursor: pointer;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    details.evidence-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.evidence-panel summary::before {
+      content: "▸";
+      display: inline-block;
+      margin-right: 0.4rem;
+      color: var(--text-secondary);
+    }
+
+    details.evidence-panel[open] summary::before {
+      content: "▾";
+    }
+
+    details.evidence-panel[open] summary {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-left {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .summary-meta {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .evidence-body {
+      padding: 0.85rem;
+      background: var(--bg-surface);
+      border-bottom-left-radius: var(--radius-sm);
+      border-bottom-right-radius: var(--radius-sm);
+    }
+
+    .sub-heading {
+      margin: 0 0 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .sub-heading.spaced {
+      margin-top: 1rem;
+    }
+
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      table-layout: fixed;
+    }
+
+    .kv-table th, .kv-table td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.6rem;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    .kv-table th {
+      width: 28%;
+      background: var(--bg-subtle);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .kv-table td {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .data-table th, .data-table td {
+      border: 1px solid var(--border);
+      padding: 0.38rem 0.5rem;
+      text-align: left;
+      vertical-align: top;
+      font-family: var(--font-mono);
+      overflow-wrap: anywhere;
+    }
+
+    .data-table th {
+      background: var(--bg-subtle);
+      font-weight: 600;
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 0.75rem;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* Invalid & Empty States */
+    .invalid-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--inv-border);
+      border-left: 4px solid #cf222e;
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .invalid-message {
+      margin: 0.5rem 0 0.65rem;
+      font-size: 0.92rem;
+      color: var(--inv-text);
+      overflow-wrap: anywhere;
+    }
+
+    .empty-state {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-state h2, .empty-state h3 {
+      margin: 0 0 0.5rem;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      margin: 0.35rem auto;
+      max-width: 40rem;
+    }
+
+    .empty-state pre {
+      display: inline-block;
+      text-align: left;
+      margin-top: 0.75rem;
+    }
+
+    .site-footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+    }
+
+    .site-footer code {
+      font-family: var(--font-mono);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0.85rem 0.75rem 2rem;
+      }
+      .site-header {
+        padding: 1rem;
+      }
+      .kv-table th {
+        width: 38%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .toolbar, .skip-link {
+        display: none !important;
+      }
+      .report-card, .site-header, .kpi-card, .invalid-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to reports</a>
+
+  <div class="container">
+    <header class="site-header">
+      <div class="header-top">
+        <div class="header-title-wrap">
+          <p class="eyebrow">WillBeebe Agent Ecosystem · Offline Operator Console</p>
+          <h1>{{.Title}}</h1>
+        </div>
+        <span class="badge fleet-{{.FleetStatus}}" aria-label="Overall fleet status: {{.FleetStatus.Label}}">
+          {{.FleetStatus.Label}}
+        </span>
+      </div>
+      <div class="header-meta">
+        <span class="meta-item">Schema <code>{{.Schema}}</code></span>
+        <span class="meta-item">Generated <code>{{.GeneratedAt}}</code></span>
+        <span class="meta-item">Dedupe Policy <code>{{.DedupePolicy}}</code></span>
+        <span class="meta-item">Generator <code>{{.Generator}}</code></span>
+        <span class="meta-item">Mode <code>offline · zero-network</code></span>
+      </div>
+    </header>
+
+    <section aria-label="Summary counts">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <p class="kpi-label">Valid Reports</p>
+          <p class="kpi-value">{{.Counts.Displayed}}</p>
+          <p class="kpi-sub">{{.Counts.UniqueProjects}} unique project{{if ne .Counts.UniqueProjects 1}}s{{end}} · {{.Counts.TotalInputs}} total input{{if ne .Counts.TotalInputs 1}}s{{end}}</p>
+        </div>
+        <div class="kpi-card kpi-ok">
+          <p class="kpi-label">OK</p>
+          <p class="kpi-value">{{.Counts.OK}}</p>
+          <p class="kpi-sub">Healthy checks</p>
+        </div>
+        <div class="kpi-card kpi-attention">
+          <p class="kpi-label">Attention</p>
+          <p class="kpi-value">{{.Counts.Attention}}</p>
+          <p class="kpi-sub">Warnings / review</p>
+        </div>
+        <div class="kpi-card kpi-error">
+          <p class="kpi-label">Error</p>
+          <p class="kpi-value">{{.Counts.Error}}</p>
+          <p class="kpi-sub">Failed checks</p>
+        </div>
+        <div class="kpi-card kpi-dup">
+          <p class="kpi-label">Duplicates</p>
+          <p class="kpi-value">{{.Counts.Duplicates}}</p>
+          <p class="kpi-sub">{{.Counts.ExactDuplicates}} exact · {{.Counts.ConflictingDuplicates}} conflict</p>
+        </div>
+        <div class="kpi-card kpi-invalid">
+          <p class="kpi-label">Invalid Inputs</p>
+          <p class="kpi-value">{{.Counts.Invalid}}</p>
+          <p class="kpi-sub">Rejected before display</p>
+        </div>
+      </div>
+    </section>
+
+    {{if gt .Counts.InvalidEventChains 0}}
+    <div class="callout callout-invalid" role="alert">
+      <strong>Signed event-chain verification failed:</strong>
+      {{.Counts.InvalidEventChains}} report{{if ne .Counts.InvalidEventChains 1}}s{{end}} carry a <code>nexum/event/v1</code> chain that failed signature, sequence, link, or head-digest verification. Inspect the affected report card before relying on its status.
+    </div>
+    {{end}}
+
+    {{if or (gt .Counts.ExpiredActions 0) (gt .Counts.ChangedActions 0) (gt .Counts.InvalidActionExpiries 0)}}
+    <div class="callout callout-warn" role="alert">
+      <strong>Action expiry or approval-pin alert:</strong>
+      {{if gt .Counts.ExpiredActions 0}}{{.Counts.ExpiredActions}} expired action{{if ne .Counts.ExpiredActions 1}}s{{end}}{{end}}{{if and (gt .Counts.ExpiredActions 0) (or (gt .Counts.ChangedActions 0) (gt .Counts.InvalidActionExpiries 0))}} · {{end}}{{if gt .Counts.ChangedActions 0}}{{.Counts.ChangedActions}} changed between inspection and approval{{end}}{{if and (gt .Counts.ChangedActions 0) (gt .Counts.InvalidActionExpiries 0)}} · {{end}}{{if gt .Counts.InvalidActionExpiries 0}}{{.Counts.InvalidActionExpiries}} malformed expiry record{{if ne .Counts.InvalidActionExpiries 1}}s{{end}}{{end}}
+      (evaluated at <code>{{.GeneratedAt}}</code>).
+    </div>
+    {{end}}
+
+    {{if gt .Counts.Duplicates 0}}
+    <div class="callout callout-dup" role="note">
+      <strong>Duplicate reports detected:</strong>
+      {{.Counts.Duplicates}} duplicate report{{if ne .Counts.Duplicates 1}}s{{end}} found across ingested inputs
+      ({{.Counts.ExactDuplicates}} exact payload match{{if ne .Counts.ExactDuplicates 1}}es{{end}},
+      {{.Counts.ConflictingDuplicates}} conflicting project report{{if ne .Counts.ConflictingDuplicates 1}}s{{end}}).
+      Active policy: <code>{{.DedupePolicy}}</code>{{if gt .Counts.SkippedDuplicates 0}} ({{.Counts.SkippedDuplicates}} omitted from primary list and recorded below){{end}}.
+    </div>
+    {{end}}
+
+    {{if gt .Counts.Invalid 0}}
+    <div class="callout callout-invalid" role="alert">
+      <strong>Invalid inputs isolated:</strong>
+      {{.Counts.Invalid}} input{{if ne .Counts.Invalid 1}}s{{end}} failed schema or read validation and could not be rendered as healthy reports.
+      See the <a href="#invalid-inputs">Invalid &amp; Rejected Inputs</a> section below for full diagnostics and provenance.
+    </div>
+    {{end}}
+
+    <main id="main-content">
+      {{if gt (len .Reports) 0}}
+      <section class="toolbar" aria-label="Local report filter">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <label for="filter-search" class="sr-only">Filter reports by project, summary, source path, or evidence key</label>
+            <input id="filter-search" class="search-input" type="search" placeholder="Filter by project, summary, source, or evidence…" autocomplete="off">
+          </div>
+          <div class="filter-group" role="group" aria-label="Filter reports by status">
+            <button type="button" class="btn filter-btn" data-filter="all" aria-pressed="true">All ({{len .Reports}})</button>
+            <button type="button" class="btn filter-btn" data-filter="ok" aria-pressed="false">OK ({{.Counts.OK}})</button>
+            <button type="button" class="btn filter-btn" data-filter="attention" aria-pressed="false">Attention ({{.Counts.Attention}})</button>
+            <button type="button" class="btn filter-btn" data-filter="error" aria-pressed="false">Error ({{.Counts.Error}})</button>
+            <button type="button" class="btn filter-btn" data-filter="duplicate" aria-pressed="false">Duplicates</button>
+          </div>
+        </div>
+        <div class="toolbar-footer">
+          <span id="filter-status" role="status" aria-live="polite">Showing {{len .Reports}} of {{len .Reports}} reports</span>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-quiet" id="btn-expand-all">Expand all evidence</button>
+            <button type="button" class="btn btn-quiet" id="btn-collapse-all">Collapse all</button>
+            <button type="button" class="btn btn-quiet" id="btn-reset-filter">Reset filters</button>
+          </div>
+        </div>
+        <noscript>
+          <p class="noscript-note">JavaScript is disabled. All reports, provenance metadata, and expandable evidence panels remain accessible without JavaScript; only live filtering is inactive.</p>
+        </noscript>
+      </section>
+
+      <div class="section-heading">
+        <h2>Ingested Reports</h2>
+        <span class="section-count">{{len .Reports}} displayed report{{if ne (len .Reports) 1}}s{{end}}</span>
+      </div>
+
+      <div id="filter-empty" class="empty-state" hidden>
+        <h3>No matching reports</h3>
+        <p>No ingested reports match the current local filter criteria. Clear the search query or switch back to <strong>All</strong>.</p>
+      </div>
+
+      <section class="report-list" id="report-list" aria-label="Valid ecosystem reports">
+        {{range .Reports}}
+        <article class="report-card status-{{.Report.Status}}"
+                 data-status="{{.Report.Status}}"
+                 data-duplicate="{{.DuplicateFilterTag}}"
+                 data-search="{{.SearchIndex}}">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="badge badge-{{.Report.Status}}" aria-label="Status {{.Report.Status.Label}}">
+                <span aria-hidden="true">{{.Report.Status.Symbol}}</span>
+                <span>{{.Report.Status.Label}}</span>
+              </span>
+              <h3 class="project-name">{{.Report.Project}}</h3>
+              {{if .DuplicateBadge}}
+              <span class="badge badge-dup">{{.DuplicateBadge}}</span>
+              {{end}}
+              {{if .EventChainBadge}}
+              <span class="badge {{.EventChainBadgeClass}}">{{.EventChainBadge}}</span>
+              {{end}}
+              {{if .ActionExpiryBadge}}
+              <span class="badge {{.ActionExpiryBadgeClass}}">{{.ActionExpiryBadge}}</span>
+              {{end}}
+              {{if gt (len .ExtraTopKeys) 0}}
+              <span class="badge badge-neutral">+{{len .ExtraTopKeys}} extra top-level field{{if ne (len .ExtraTopKeys) 1}}s{{end}}</span>
+              {{end}}
+            </div>
+            <span class="card-index">Input #{{.Provenance.InputIndex}}</span>
+          </div>
+
+          <p class="card-summary">{{.Report.Summary}}</p>
+
+          <div class="card-provenance-strip">
+            <span>Source: <code>{{.Provenance.Source}}</code></span>
+            <span>Raw SHA-256: <code>{{.Provenance.ShortRawSHA}}</code></span>
+            <span>Size: <code>{{.Provenance.SizeBytes}} B</code></span>
+          </div>
+
+          {{if gt (len .PreviewFields) 0}}
+          <div class="preview-chips" aria-label="Top-level evidence preview">
+            {{range .PreviewFields}}
+            <span class="chip">
+              <span class="chip-key">{{.Key}}:</span>
+              <span class="chip-val">{{.SummaryVal}}</span>
+            </span>
+            {{end}}
+          </div>
+          {{end}}
+
+          <details class="evidence-panel">
+            <summary>
+              <span class="summary-left">Inspect evidence &amp; provenance</span>
+              <span class="summary-meta">{{.ResultKeyCount}} key{{if ne .ResultKeyCount 1}}s{{end}}</span>
+            </summary>
+            <div class="evidence-body">
+              {{if .EventChain}}
+              <h4 class="sub-heading">Signed Event Chain ({{.EventChain.Schema}})</h4>
+              <table class="kv-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">Verification Status</th>
+                    <td>{{.EventChain.Status}}{{if .EventChain.Error}} — {{.EventChain.Error}}{{end}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Events Verified</th>
+                    <td>{{.EventChain.VerifiedCount}} / {{.EventChain.EventCount}}{{if gt .EventChain.EventCount 0}} (seq {{.EventChain.FirstSeq}}..{{.EventChain.LastSeq}}){{end}}</td>
+                  </tr>
+                  {{if .EventChain.HeadDigest}}
+                  <tr>
+                    <th scope="row">Chain Head SHA-256</th>
+                    <td>{{.EventChain.HeadDigest}}</td>
+                  </tr>
+                  {{end}}
+                  {{if .EventChain.ExpectedHead}}
+                  <tr>
+                    <th scope="row">Pinned Expected Head</th>
+                    <td>{{.EventChain.ExpectedHead}}{{if .EventChain.HeadMatchedLabel}} ({{.EventChain.HeadMatchedLabel}}){{end}}</td>
+                  </tr>
+                  {{end}}
+                  {{if gt (len .EventChain.AuthorIDs) 0}}
+                  <tr>
+                    <th scope="row">Author IDs</th>
+                    <td>{{range $i, $a := .EventChain.AuthorIDs}}{{if $i}}, {{end}}{{$a}}{{end}}</td>
+                  </tr>
+                  {{end}}
+                  {{if .EventChain.FirstObservedAt}}
+                  <tr>
+                    <th scope="row">Observed Window (UTC)</th>
+                    <td>{{.EventChain.FirstObservedAt}} .. {{.EventChain.LastObservedAt}}</td>
+                  </tr>
+                  {{end}}
+                </tbody>
+              </table>
+              {{if gt (len .EventChain.Events) 0}}
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Seq</th>
+                    <th scope="col">Component / Kind / Action</th>
+                    <th scope="col">Outcome</th>
+                    <th scope="col">Author</th>
+                    <th scope="col">Observed (UTC)</th>
+                    <th scope="col">State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {{range .EventChain.Events}}
+                  <tr>
+                    <td>{{.Seq}}</td>
+                    <td>{{.Component}} · {{.Kind}} · {{.Action}}</td>
+                    <td>{{if .Outcome}}{{.Outcome}}{{else}}—{{end}}</td>
+                    <td>{{.ShortAuthorID}}</td>
+                    <td>{{if .ObservedAt}}{{.ObservedAt}}{{else}}—{{end}}</td>
+                    <td>{{if .Verified}}verified ({{.ShortDigest}}){{else}}invalid: {{.Error}}{{end}}</td>
+                  </tr>
+                  {{end}}
+                </tbody>
+              </table>
+              {{end}}
+              {{end}}
+
+              {{if .ActionExpiry}}
+              <h4 class="sub-heading{{if .EventChain}} spaced{{end}}">Action Expiry &amp; Integrity</h4>
+              <table class="kv-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">Evaluated At (UTC)</th>
+                    <td>{{.ActionExpiry.EvaluatedAt}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Summary</th>
+                    <td>{{.ActionExpiry.Total}} total ({{.ActionExpiry.Active}} active, {{.ActionExpiry.Expired}} expired, {{.ActionExpiry.Changed}} changed, {{.ActionExpiry.Invalid}} invalid)</td>
+                  </tr>
+                </tbody>
+              </table>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Action</th>
+                    <th scope="col">Source</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Expires / Height</th>
+                    <th scope="col">Detail</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {{range .ActionExpiry.Items}}
+                  <tr>
+                    <td>{{.Action}}</td>
+                    <td>{{.Source}}{{if .FromVerifiedEvent}} (signed){{end}}</td>
+                    <td>{{.Status}}</td>
+                    <td>{{if .ExpiresAt}}{{.ExpiresAt}}{{if gt .ExpiresAtHeight 0}} · h={{.ExpiresAtHeight}}{{end}}{{else if gt .ExpiresAtHeight 0}}height {{.ExpiresAtHeight}}{{else}}—{{end}}</td>
+                    <td>{{.Detail}}</td>
+                  </tr>
+                  {{end}}
+                </tbody>
+              </table>
+              {{end}}
+
+              <h4 class="sub-heading{{if or .EventChain .ActionExpiry}} spaced{{end}}">Structured Evidence (result)</h4>
+              {{if gt (len .EvidenceFields) 0}}
+              <table class="kv-table">
+                <tbody>
+                  {{range .EvidenceFields}}
+                  <tr>
+                    <th scope="row">{{.Key}}</th>
+                    <td>{{if .IsComplex}}<pre class="code-block"><code>{{.Value}}</code></pre>{{else}}{{.Value}}{{end}}</td>
+                  </tr>
+                  {{end}}
+                </tbody>
+              </table>
+              {{else}}
+              <p class="kpi-sub">Empty result object (<code>{}</code>).</p>
+              {{end}}
+
+              <h4 class="sub-heading spaced">Raw Canonical Result JSON</h4>
+              <pre class="code-block"><code>{{.ResultPrettyJSON}}</code></pre>
+
+              <h4 class="sub-heading spaced">Provenance &amp; Integrity</h4>
+              <table class="kv-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">Source Path</th>
+                    <td>{{.Provenance.Source}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Ingestion Index</th>
+                    <td>#{{.Provenance.InputIndex}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Raw File SHA-256</th>
+                    <td>{{.Provenance.RawSHA256}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Canonical Payload SHA-256</th>
+                    <td>{{.Provenance.CanonicalSHA256}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Size (Bytes)</th>
+                    <td>{{.Provenance.SizeBytes}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Ingested At (UTC)</th>
+                    <td>{{.Provenance.IngestedAt}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Schema</th>
+                    <td>{{.Report.Schema}}</td>
+                  </tr>
+                  {{if .IsDuplicate}}
+                  <tr>
+                    <th scope="row">Duplicate Reference</th>
+                    <td>{{.DuplicateKind}} duplicate of input #{{.DuplicateOfIndex}} ({{.DuplicateOfSource}})</td>
+                  </tr>
+                  {{end}}
+                  {{if gt (len .ExtraTopKeys) 0}}
+                  <tr>
+                    <th scope="row">Extra Top-Level Keys</th>
+                    <td>{{range $i, $k := .ExtraTopKeys}}{{if $i}}, {{end}}{{$k}}{{end}}</td>
+                  </tr>
+                  {{end}}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </article>
+        {{end}}
+      </section>
+      {{else}}
+      <section class="empty-state" aria-label="Empty dashboard state">
+        {{if gt .Counts.Invalid 0}}
+        <h2>No valid reports to display</h2>
+        <p>{{.Counts.Invalid}} input{{if ne .Counts.Invalid 1}}s were{{else}} was{{end}} processed, but none satisfied the <code>{{.Schema}}</code> contract. Inspect the rejected input diagnostics below.</p>
+        {{else}}
+        <h2>No reports ingested</h2>
+        <p>This standalone console was rendered with zero report inputs. Generate a dashboard by passing one or more <code>{{.Schema}}</code> JSON files to <code>legatus render</code>:</p>
+        <pre class="code-block"><code>go run ./cmd/legatus render -out dashboard.html fixtures/*.json</code></pre>
+        {{end}}
+      </section>
+      {{end}}
+
+      {{if gt (len .SkippedDuplicates) 0}}
+      <section aria-labelledby="skipped-heading">
+        <div class="section-heading">
+          <h2 id="skipped-heading">Deduplicated Reports (Omitted by Policy: {{.DedupePolicy}})</h2>
+          <span class="section-count">{{len .SkippedDuplicates}} omitted</span>
+        </div>
+        <details class="evidence-panel">
+          <summary>
+            <span class="summary-left">Inspect omitted duplicate provenance</span>
+            <span class="summary-meta">{{len .SkippedDuplicates}} {{if eq (len .SkippedDuplicates) 1}}entry{{else}}entries{{end}}</span>
+          </summary>
+          <div class="evidence-body">
+            <table class="kv-table">
+              <tbody>
+                {{range .SkippedDuplicates}}
+                <tr>
+                  <th scope="row">#{{.Provenance.InputIndex}} · {{.Project}} ({{.Status.Label}})</th>
+                  <td>{{.DuplicateKind}} duplicate of retained input #{{.RetainedIndex}} ({{.RetainedSource}}) · source: {{.Provenance.Source}} · raw SHA-256: {{.Provenance.ShortRawSHA}}</td>
+                </tr>
+                {{end}}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      {{end}}
+
+      {{if gt (len .Invalid) 0}}
+      <section id="invalid-inputs" aria-labelledby="invalid-heading">
+        <div class="section-heading">
+          <h2 id="invalid-heading">Invalid &amp; Rejected Inputs</h2>
+          <span class="section-count">{{len .Invalid}} rejected</span>
+        </div>
+        <div class="report-list">
+          {{range .Invalid}}
+          <article class="invalid-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="badge badge-invalid">{{.Code}}</span>
+                <h3 class="project-name">{{.Provenance.Source}}</h3>
+              </div>
+              <span class="card-index">Input #{{.Provenance.InputIndex}}</span>
+            </div>
+            <p class="invalid-message">{{.Message}}</p>
+            <div class="card-provenance-strip">
+              {{if .Provenance.RawSHA256}}<span>Raw SHA-256: <code>{{.Provenance.ShortRawSHA}}</code></span>{{end}}
+              <span>Size: <code>{{.Provenance.SizeBytes}} B</code></span>
+              <span>Checked: <code>{{.Provenance.IngestedAt}}</code></span>
+            </div>
+            {{if .RawSnippet}}
+            <details class="evidence-panel">
+              <summary>
+                <span class="summary-left">Inspect escaped raw excerpt</span>
+                <span class="summary-meta">truncated preview</span>
+              </summary>
+              <div class="evidence-body">
+                <pre class="code-block"><code>{{.RawSnippet}}</code></pre>
+              </div>
+            </details>
+            {{end}}
+          </article>
+          {{end}}
+        </div>
+      </section>
+      {{end}}
+    </main>
+
+    <footer class="site-footer">
+      <span>Generated offline by <code>{{.Generator}}</code> · schema <code>{{.Schema}}</code></span>
+      <span>Zero external assets · Strict CSP · Contextual Go <code>html/template</code> escaping</span>
+    </footer>
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+  var list = document.getElementById("report-list");
+  if (!list) {
+    return;
+  }
+  var cards = Array.prototype.slice.call(list.querySelectorAll(".report-card"));
+  var searchInput = document.getElementById("filter-search");
+  var statusText = document.getElementById("filter-status");
+  var emptyBox = document.getElementById("filter-empty");
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
+  var expandAllBtn = document.getElementById("btn-expand-all");
+  var collapseAllBtn = document.getElementById("btn-collapse-all");
+  var resetBtn = document.getElementById("btn-reset-filter");
+  var activeFilter = "all";
+
+  function applyFilter() {
+    var query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    var visible = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var status = card.getAttribute("data-status") || "";
+      var dup = card.getAttribute("data-duplicate") || "";
+      var hay = card.getAttribute("data-search") || "";
+      var statusMatch =
+        activeFilter === "all" ||
+        (activeFilter === "duplicate" ? dup === "duplicate" : status === activeFilter);
+      var queryMatch = query === "" || hay.indexOf(query) !== -1;
+      var show = statusMatch && queryMatch;
+      card.hidden = !show;
+      if (show) {
+        visible++;
+      }
+    }
+    if (statusText) {
+      statusText.textContent = "Showing " + visible + " of " + cards.length + " reports";
+    }
+    if (emptyBox) {
+      emptyBox.hidden = visible !== 0;
+    }
+  }
+
+  for (var j = 0; j < filterButtons.length; j++) {
+    filterButtons[j].addEventListener("click", function (ev) {
+      var btn = ev.currentTarget;
+      activeFilter = btn.getAttribute("data-filter") || "all";
+      for (var k = 0; k < filterButtons.length; k++) {
+        filterButtons[k].setAttribute("aria-pressed", filterButtons[k] === btn ? "true" : "false");
+      }
+      applyFilter();
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", applyFilter);
+  }
+
+  if (expandAllBtn) {
+    expandAllBtn.addEventListener("click", function () {
+      var panels = list.querySelectorAll("details.evidence-panel");
+      for (var i = 0; i < panels.length; i++) {
+        panels[i].open = true;
+      }
+    });
+  }
+
+  if (collapseAllBtn) {
+    collapseAllBtn.addEventListener("click", function () {
+      var panels = list.querySelectorAll("details.evidence-panel");
+      for (var i = 0; i < panels.length; i++) {
+        panels[i].open = false;
+      }
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      activeFilter = "all";
+      if (searchInput) {
+        searchInput.value = "";
+      }
+      for (var k = 0; k < filterButtons.length; k++) {
+        var isAll = filterButtons[k].getAttribute("data-filter") === "all";
+        filterButtons[k].setAttribute("aria-pressed", isAll ? "true" : "false");
+      }
+      applyFilter();
+    });
+  }
+})();
+  </script>
+</body>
+</html>

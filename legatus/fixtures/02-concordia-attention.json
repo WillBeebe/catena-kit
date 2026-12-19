@@ -1,0 +1,13 @@
+{
+  "schema": "agent-report/v1",
+  "project": "concordia",
+  "status": "attention",
+  "summary": "Reconciled 4 policy clauses; 1 advisory fallback clause requires operator review.",
+  "result": {
+    "clauses_evaluated": 4,
+    "blocking_conflicts": 0,
+    "advisory_warnings": [
+      "fallback timeout exceeds recommended 30s local window"
+    ]
+  }
+}

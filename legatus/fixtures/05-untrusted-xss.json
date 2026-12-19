@@ -1,0 +1,14 @@
+{
+  "schema": "agent-report/v1",
+  "project": "vestigium-<script>alert(1)</script>",
+  "status": "attention",
+  "summary": "Untrusted input probe: <img src=x onerror=alert('xss')> and \"><svg onload=alert(2)> safely escaped.",
+  "result": {
+    "<script>bad_key</script>": "</pre></details><script>alert(3)</script>",
+    "url_probe": "javascript:alert('blocked')",
+    "nested": {
+      "comment": "<!-- <iframe src=\"https://evil.example\"></iframe> -->",
+      "quotes": "\"'&<>"
+    }
+  }
+}
